@@ -20,38 +20,11 @@
 				<?php dynamic_sidebar( 'footer-sidebar' ); ?>
 			<?php else : ?>
 				
-				<!-- Default Footer Column 1 -->
-				<div class="footer-col">
-					<h4 class="footer-widget-title"><?php esc_html_e( 'PRODUCTS', 'mimrot' ); ?></h4>
-					<ul class="footer-list">
-						<li><a href="#"><?php esc_html_e( 'Application Services', 'mimrot' ); ?></a></li>
-						<li><a href="#"><?php esc_html_e( 'AI & Workers', 'mimrot' ); ?></a></li>
-						<li><a href="#"><?php esc_html_e( 'Zero Trust', 'mimrot' ); ?></a></li>
-						<li><a href="#"><?php esc_html_e( 'Network Services', 'mimrot' ); ?></a></li>
-					</ul>
-				</div>
-
-				<!-- Default Footer Column 2 -->
-				<div class="footer-col">
-					<h4 class="footer-widget-title"><?php esc_html_e( 'RESOURCES', 'mimrot' ); ?></h4>
-					<ul class="footer-list">
-						<li><a href="#"><?php esc_html_e( 'Developer Docs', 'mimrot' ); ?></a></li>
-						<li><a href="#"><?php esc_html_e( 'API Reference', 'mimrot' ); ?></a></li>
-						<li><a href="#"><?php esc_html_e( 'System Status', 'mimrot' ); ?></a></li>
-						<li><a href="#"><?php esc_html_e( 'GitHub Repositories', 'mimrot' ); ?></a></li>
-					</ul>
-				</div>
-
-				<!-- Default Footer Column 3 -->
-				<div class="footer-col">
-					<h4 class="footer-widget-title"><?php esc_html_e( 'COMPANY', 'mimrot' ); ?></h4>
-					<ul class="footer-list">
-						<li><a href="#"><?php esc_html_e( 'About Us', 'mimrot' ); ?></a></li>
-						<li><a href="#"><?php esc_html_e( 'Careers', 'mimrot' ); ?></a></li>
-						<li><a href="#"><?php esc_html_e( 'Press & News', 'mimrot' ); ?></a></li>
-						<li><a href="#"><?php esc_html_e( 'Contact Sales', 'mimrot' ); ?></a></li>
-					</ul>
-				</div>
+				<?php
+				mimrot_render_footer_col( 1, 'PRODUCTS', "Application Services | #\nAI & Workers | #\nZero Trust | #\nNetwork Services | #" );
+				mimrot_render_footer_col( 2, 'RESOURCES', "Developer Docs | #\nAPI Reference | #\nSystem Status | #\nGitHub Repositories | #" );
+				mimrot_render_footer_col( 3, 'COMPANY', "About Us | #\nCareers | #\nPress & News | #\nContact Sales | #" );
+				?>
 
 			<?php endif; ?>
 

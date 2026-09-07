@@ -538,8 +538,176 @@ function mimrot_customize_register( $wp_customize ) {
 			'type'        => 'text',
 		)
 	);
+
+	// Default Footer Column 1 Title & Links
+	$wp_customize->add_setting(
+		'mimrot_footer_col1_title',
+		array(
+			'default'           => __( 'PRODUCTS', 'mimrot' ),
+			'sanitize_callback' => 'sanitize_text_field',
+		)
+	);
+	$wp_customize->add_control(
+		'mimrot_footer_col1_title',
+		array(
+			'label'   => __( 'Footer Column 1 Title', 'mimrot' ),
+			'section' => 'mimrot_footer_section',
+			'type'    => 'text',
+		)
+	);
+
+	$wp_customize->add_setting(
+		'mimrot_footer_col1_links',
+		array(
+			'default'           => "Application Services | #\nAI & Workers | #\nZero Trust | #\nNetwork Services | #",
+			'sanitize_callback' => 'sanitize_textarea_field',
+		)
+	);
+	$wp_customize->add_control(
+		'mimrot_footer_col1_links',
+		array(
+			'label'       => __( 'Footer Column 1 Links', 'mimrot' ),
+			'description' => __( 'Format: Link Label | URL (one per line)', 'mimrot' ),
+			'section'     => 'mimrot_footer_section',
+			'type'        => 'textarea',
+		)
+	);
+
+	// Default Footer Column 2 Title & Links
+	$wp_customize->add_setting(
+		'mimrot_footer_col2_title',
+		array(
+			'default'           => __( 'RESOURCES', 'mimrot' ),
+			'sanitize_callback' => 'sanitize_text_field',
+		)
+	);
+	$wp_customize->add_control(
+		'mimrot_footer_col2_title',
+		array(
+			'label'   => __( 'Footer Column 2 Title', 'mimrot' ),
+			'section' => 'mimrot_footer_section',
+			'type'    => 'text',
+		)
+	);
+
+	$wp_customize->add_setting(
+		'mimrot_footer_col2_links',
+		array(
+			'default'           => "Developer Docs | #\nAPI Reference | #\nSystem Status | #\nGitHub Repositories | #",
+			'sanitize_callback' => 'sanitize_textarea_field',
+		)
+	);
+	$wp_customize->add_control(
+		'mimrot_footer_col2_links',
+		array(
+			'label'       => __( 'Footer Column 2 Links', 'mimrot' ),
+			'description' => __( 'Format: Link Label | URL (one per line)', 'mimrot' ),
+			'section'     => 'mimrot_footer_section',
+			'type'        => 'textarea',
+		)
+	);
+
+	// Default Footer Column 3 Title & Links
+	$wp_customize->add_setting(
+		'mimrot_footer_col3_title',
+		array(
+			'default'           => __( 'COMPANY', 'mimrot' ),
+			'sanitize_callback' => 'sanitize_text_field',
+		)
+	);
+	$wp_customize->add_control(
+		'mimrot_footer_col3_title',
+		array(
+			'label'   => __( 'Footer Column 3 Title', 'mimrot' ),
+			'section' => 'mimrot_footer_section',
+			'type'    => 'text',
+		)
+	);
+
+	$wp_customize->add_setting(
+		'mimrot_footer_col3_links',
+		array(
+			'default'           => "About Us | #\nCareers | #\nPress & News | #\nContact Sales | #",
+			'sanitize_callback' => 'sanitize_textarea_field',
+		)
+	);
+	$wp_customize->add_control(
+		'mimrot_footer_col3_links',
+		array(
+			'label'       => __( 'Footer Column 3 Links', 'mimrot' ),
+			'description' => __( 'Format: Link Label | URL (one per line)', 'mimrot' ),
+			'section'     => 'mimrot_footer_section',
+			'type'        => 'textarea',
+		)
+	);
+
+	// Google News Preferred Source Settings
+	$wp_customize->add_setting(
+		'mimrot_enable_google_source_btn',
+		array(
+			'default'           => true,
+			'sanitize_callback' => 'mimrot_sanitize_checkbox',
+		)
+	);
+	$wp_customize->add_control(
+		'mimrot_enable_google_source_btn',
+		array(
+			'label'   => __( 'Show "Add as preferred source on Google" Button in Homepage Sidebar', 'mimrot' ),
+			'section' => 'mimrot_footer_section',
+			'type'    => 'checkbox',
+		)
+	);
+
+	$wp_customize->add_setting(
+		'mimrot_google_source_url',
+		array(
+			'default'           => 'https://news.google.com/',
+			'sanitize_callback' => 'esc_url_raw',
+		)
+	);
+	$wp_customize->add_control(
+		'mimrot_google_source_url',
+		array(
+			'label'       => __( 'Google News Preferred Source URL', 'mimrot' ),
+			'description' => __( 'Enter your Google News publication or channel URL.', 'mimrot' ),
+			'section'     => 'mimrot_footer_section',
+			'type'        => 'url',
+		)
+	);
 }
 add_action( 'customize_register', 'mimrot_customize_register' );
+
+/**
+ * Helper: Render Customizer Default Footer Column
+ */
+function mimrot_render_footer_col( $col_num, $default_title, $default_links ) {
+	$title = get_theme_mod( "mimrot_footer_col{$col_num}_title", $default_title );
+	$links = get_theme_mod( "mimrot_footer_col{$col_num}_links", $default_links );
+	?>
+	<div class="footer-col">
+		<?php if ( ! empty( $title ) ) : ?>
+			<h4 class="footer-widget-title"><?php echo esc_html( $title ); ?></h4>
+		<?php endif; ?>
+		<?php
+		if ( ! empty( $links ) ) {
+			$lines = explode( "\n", str_replace( "\r", '', $links ) );
+			echo '<ul class="footer-list">';
+			foreach ( $lines as $line ) {
+				$line = trim( $line );
+				if ( empty( $line ) ) {
+					continue;
+				}
+				$parts = explode( '|', $line );
+				$label = trim( $parts[0] );
+				$url   = isset( $parts[1] ) && ! empty( trim( $parts[1] ) ) ? trim( $parts[1] ) : '#';
+				echo '<li><a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a></li>';
+			}
+			echo '</ul>';
+		}
+		?>
+	</div>
+	<?php
+}
 
 /**
  * Sanitize Checkbox Helper

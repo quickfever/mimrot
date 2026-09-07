@@ -51,6 +51,39 @@ mimrot/
 
 ## 📝 Changelog
 
+### Version 1.2.3 *(September 7, 2026)*
+
+#### 🎨 Customizer Footer Columns Controls
+- **Editable Default Footer Links**: Added Customizer text and multiline textarea controls for Columns 1, 2, and 3 (`Footer Column Title` & `Footer Column Links`) in `Appearance > Customize > Mimrot Theme Options > Footer Options & Copyright`.
+- **Easy Link Formatting**: Supports simple `Link Label | URL` line format so custom footer link columns are easily managed directly from the WordPress Customizer without editing template code.
+
+#### 📰 Google News Preferred Source Button
+- **Homepage Sidebar Button**: Added a clean "Add as preferred source on Google" button below the Subscribe form in the right sidebar (`index.php`).
+- **Customizer URL & Toggle**: Added Customizer controls for `Google News Preferred Source URL` and a toggle checkbox to enable/disable the button.
+
+---
+
+### Version 1.2.2 *(August 22, 2026)*
+
+#### 💻 Code & Table Formatting Engine
+- **Enhanced Code Blocks**: Added dark slate theme styling (`pre`, `.wp-block-code`), custom dark scrollbars (`pre::-webkit-scrollbar`), line height adjustments (`1.68`), and tab-size configuration.
+- **Inline Code & Keycaps**: Formatted `code` with subtle surface background and border, and styled keyboard keycap shortcuts (`kbd`) with shadow and bottom border.
+- **Syntax Highlighting Tokens**: Added syntax token color rules (`.token.keyword`, `.token.string`, `.token.comment`, `.token.function`, `.token.operator`, `.token.number`, etc.) compatible with PrismJS and HighlightJS.
+- **Table Formatting System**: Styled tables (`table`, `.wp-block-table`) with rounded corners, monospace uppercase headers (`th`), padded cells (`td`), row hover states (`tr:hover td`), and striped variations.
+- **Gutenberg Editor Sync**: Updated `editor-style.css` so block editor preview matches front-end code and table formatting.
+
+#### 📑 Article Typography & Media Spacing
+- **Image & Media Gap Fix**: Added explicit top (`1.5em`) and bottom (`1.8em` / `2.2em`) margins for `.entry-content img`, `figure`, `.wp-block-image`, `.wp-block-embed`, and gallery blocks to eliminate 0-gap collisions.
+- **Image Captions**: Added monospace image caption styling (`figcaption`, `.wp-element-caption`) with muted text color and centered alignment.
+- **Article Link Styling**: Styled `.entry-content a` to inherit text color by default with a subtle 4px offset underline, which smoothly disappears on hover while shifting to brand accent orange.
+- **Editorial Lead Paragraph**: Formatted the first paragraph of articles (`.entry-content > p:first-of-type`) with elevated font size (`1.08rem`) and line height (`1.72`).
+
+#### 🎨 Custom Text Selection & Clean Architecture
+- **Site-Wide Text Highlight**: Added custom `::selection` and `::-moz-selection` highlight styling (`#cfffdd` background with `#000000` text).
+- **Template Code Cleanup**: Removed all inline styles from PHP templates (`footer.php`, `index.php`, `404.php`, `sidebar-right.php`, `content-card.php`, `content-single.php`) and consolidated them into Section 11 of `style.css`.
+
+---
+
 ### Version 1.2.1 *(August 18, 2026)*
 
 - **Theme Rename**: Official theme name updated to **Mimrot** across all theme files, text domains, and Customizer options.
