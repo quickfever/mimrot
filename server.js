@@ -61,7 +61,7 @@ app.get('/favicon.ico', (req, res) => {
 
 // Lightweight health check
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', version: '1.2.3' });
+  res.json({ status: 'ok', version: '1.3.0' });
 });
 
 function sanitizeWebsiteUrl(rawUrl) {

@@ -1,55 +1,98 @@
-# Mimrot - WordPress Theme
+# Mimrot
 
-**Mimrot** is a high-performance, developer-focused WordPress theme featuring a technical grid aesthetic, dark/light design system, a 3-column article layout, automated Table of Contents with scroll-spy, custom logo support, and Gutenberg block editor presets.
+**Mimrot** is a high-performance, developer-focused technical blog and publishing theme featuring a technical grid aesthetic, dark/light design system, a 3-column article layout, automated scroll-spy Table of Contents (desktop sticky + mobile/tablet collapsible), framed code blocks with one-click copy, and an interactive theme preview—now powered by Node.js, Express, and EJS.
 
 ![Theme Screenshot](screenshot.png)
 
 ## ✨ Features
 
-- **Technical Grid Aesthetic**: Clean, modern typography with accent colors (`#f6821f`), code block styling, and crisp borders.
+- **Technical Grid Aesthetic & Dark/Light System**: Clean, high-contrast typography (`Space Grotesk`, `Inter`, `Fira Code`) with `#f6821f` accents, FOUC-free dark/light mode with synced sun/moon toggle, and WCAG-friendly dark-mode muted text contrast.
+- **Featured Homepage & Archive Hierarchy**: Promotes the latest article into a full-width featured lead card with a `LATEST` badge, compact topic tags on every card, category filtering, full-text search, and query-preserving pagination.
 - **3-Column Article Layout**:
-  - **Left Sidebar**: Customizable WordPress widgets.
-  - **Main Content**: Dynamic post rendering with featured image and meta information.
-  - **Right Sidebar**: Automated JavaScript Table of Contents (`toc.js`) with dynamic active heading indicator bar.
-- **Responsive & Mobile Ready**: Fully responsive navigation menu and collapsible sidebars for mobile screens.
-- **Gutenberg Editor Ready**: Includes `theme.json` and `editor-style.css` for block editor styling.
-- **Standalone Demo**: Includes a standalone HTML demo in the `demo/` folder for instant previewing without WordPress.
+  - **Left Sidebar**: Top-aligned Explore Topics, Featured Reads, and Discuss Online widgets.
+  - **Main Content**: Breadcrumbs, category pills, reading-time estimates, copy-URL button, framed code blocks with language headers and Copy buttons, styled tables, previous/next article navigation, and threaded reader comments.
+  - **Right Sidebar**: Automated scroll-spy Table of Contents (`toc.js`) with a smooth sliding active indicator bar.
+- **Reading Progress & Mobile Experience**: Subtle `2px` accent reading-progress bar anchored under the sticky header, collapsible "On This Page" TOC dropdown on viewports `<= 1200px`, and a slide-over mobile navigation drawer.
+- **Command-K Search & Random Discovery**: Instant `Ctrl+K` / `⌘+K` search modal with `Esc` dismissal plus a smart `?random=1` shuffle button that avoids repeating the current post.
+- **Interactive Preview (`/demo/`)**: Built-in live customizer toolbar with accent color picker, dot-grid toggle, logo switcher, widget toggles, and Single/Archive view switcher.
+- **Hardened Node.js Server**: Express + EJS server with iframe-safe security headers, bounded payloads and in-memory stores, sanitized URLs/inputs, custom SVG favicon, and `/api/health` readiness endpoint.
 
 ## 📁 Repository Structure
 
 ```text
 mimrot/
-├── style.css              # Main theme stylesheet & metadata
-├── functions.php          # Theme setup, widget areas, asset enqueuing
-├── header.php             # Site header & top navigation bar
-├── footer.php             # Site footer & dynamic widget areas
-├── index.php              # Archive & homepage layout
-├── single.php             # Single blog post template (3-column)
-├── page.php               # Standard page template
-├── sidebar-left.php       # Left sidebar widget area
-├── sidebar-right.php      # Right sidebar Table of Contents container
-├── comments.php           # Formatted comments section template
-├── searchform.php         # Minimal embedded search bar template
-├── 404.php                # 404 error page template
-├── theme.json             # Block editor color & typography presets
-├── screenshot.png         # WordPress theme preview graphic
+├── server.js                  # Express server, routes, security headers & error handling
+├── package.json               # Node.js scripts & dependencies (Express, EJS)
+├── style.css                  # Main theme stylesheet & design tokens (v1.3.0)
+├── theme.json                 # Design palette & typography presets
+├── screenshot.png             # Theme preview graphic
+├── data/
+│   └── content.js             # In-memory posts, categories, pages & comments store
+├── views/
+│   ├── index.ejs              # Homepage, category archive & search listing
+│   ├── single.ejs             # 3-column single post template
+│   ├── page.ejs               # Standard page template
+│   ├── 404.ejs                # 404 error page template
+│   └── partials/              # Modular header, footer, sidebars, cards, search & comments
 ├── assets/
-│   ├── css/               # Editor styles
-│   └── js/                # Theme scripts & ToC scroll-spy
-├── template-parts/        # Modular content templates
-└── demo/                  # Standalone HTML preview
+│   ├── css/editor-style.css   # Block editor typography & formatting styles
+│   └── js/
+│       ├── main.js            # Theme toggle, search modal, code framing, progress bar & drawer
+│       └── toc.js             # Desktop scroll-spy & mobile collapsible TOC engine
+└── demo/
+    └── index.html             # Standalone interactive theme customizer preview
 ```
 
-## 🚀 Installation
+## 🚀 Quick Start
 
-1. Download or clone this repository.
-2. Compress the folder into a `.zip` file (e.g., `mimrot.zip`).
-3. In your WordPress admin dashboard, navigate to **Appearance > Themes > Add New > Upload Theme**.
-4. Upload `mimrot.zip` and click **Activate**.
+1. Clone this repository:
+   ```bash
+   git clone <repository-url>
+   cd mimrot
+   ```
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Start the server (binds to `0.0.0.0:3000`):
+   ```bash
+   npm run dev
+   ```
+4. Open `http://localhost:3000` in your browser.
+
+### Key Routes
+
+- `/` — Blog homepage (supports `?s=<query>`, `?category=<slug>`, `?page=<n>`, and `?random=1`)
+- `/post/:slug` — Single article view with scroll-spy TOC and threaded comments
+- `/category/:slug` — Topic-filtered archive
+- `/page/:slug` — Standard pages (`about`, `resources`, `pricing`, `privacy`, `terms`)
+- `/demo/` — Interactive theme customizer preview
+- `/api/health` — Server health check JSON endpoint
 
 ---
 
 ## 📝 Changelog
+
+### Version 1.3.0 *(December 14, 2026)*
+
+#### ⚡ Node.js Express + EJS Runtime Migration
+- **Full Express + EJS Server**: Migrated PHP templates to modular EJS views (`views/` & `views/partials/`) backed by `server.js` and an in-memory content/comments/subscribers store (`data/content.js`).
+- **Server Hardening & Diagnostics**: Disabled `X-Powered-By`, added iframe-safe security headers (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`), enforced `16kb` request body limits, validated/bounded comments and subscriptions, added `/favicon.svg` & `/api/health`, and added clean Express error handling with graceful shutdown.
+- **Smart Random Article Redirect**: Updated `/?random=1` to exclude the currently viewed article so readers always jump to a new post.
+
+#### 🎨 Design & Visual Polish
+- **Featured Homepage Hierarchy**: Promoted the newest post to a full-width featured lead card (`post-card--featured`) with a `LATEST` badge, added clickable topic tags to every post card, and refined hover elevation and arrow transitions.
+- **Left Sidebar Alignment**: Switched the sticky left sidebar from `space-between` to top-aligned vertical flow so the Discuss Online block stays evenly spaced on tall monitors.
+- **Dark-Mode Legibility & Framed Code Blocks**: Brightened muted/secondary dark-mode text tokens (`#94949e` / `#b4b4bc`) and code surface contrast (`#0d0d11`), and wrapped `<pre>` blocks in a slim `.code-block-header` displaying the language label and Copy button without overlapping code lines.
+- **Reading Progress Bar & Mobile/Tablet TOC**: Added a `2px` accent reading-progress indicator anchored beneath the sticky header on articles/pages and a collapsible `<details>` "On This Page" TOC dropdown for screens `<= 1200px`.
+
+#### 🛠️ Bug Fixes & UX Enhancements
+- **Scroll-Spy Accuracy (`toc.js`)**: Upgraded scroll tracking to handle bottom-of-page headings, click synchronization, duplicate heading slug deduplication, font-load recalculation, and window resizes.
+- **Navigation, Search & Clipboard (`main.js`)**: Added a slide-over mobile navigation drawer, `Ctrl+K`/`⌘+K` and `Esc` keyboard shortcuts for search/overlays, synced sun/moon theme icons, and an iframe-safe clipboard fallback.
+- **Interactive `/demo/` Fixes**: Removed `window.alert` dialogs, resolved sticky toolbar/header overlap, wired the missing search modal, and added live accent color, dot-grid, logo, and widget customizer controls.
+- **CSS & Form Fixes**: Fixed desktop comment form Website field spanning, dark-mode `<select>` option readability, hidden toast `pointer-events`, focus-visible outlines, and mobile table horizontal scrolling.
+
+---
 
 ### Version 1.2.3 *(September 7, 2026)*
 
@@ -80,14 +123,14 @@ mimrot/
 
 #### 🎨 Custom Text Selection & Clean Architecture
 - **Site-Wide Text Highlight**: Added custom `::selection` and `::-moz-selection` highlight styling (`#cfffdd` background with `#000000` text).
-- **Template Code Cleanup**: Removed all inline styles from PHP templates (`footer.php`, `index.php`, `404.php`, `sidebar-right.php`, `content-card.php`, `content-single.php`) and consolidated them into Section 11 of `style.css`.
+- **Template Code Cleanup**: Consolidated inline template styles into Section 11 of `style.css`.
 
 ---
 
 ### Version 1.2.1 *(August 18, 2026)*
 
 - **Theme Rename**: Official theme name updated to **Mimrot** across all theme files, text domains, and Customizer options.
-- **Minimal Search Bar**: Integrated embedded SVG search bar template (`searchform.php`) and Command-K style search modal.
+- **Minimal Search Bar**: Integrated embedded SVG search bar template and Command-K style search modal.
 - **Sidebar Search Widget Fix**: Formatted search widgets to fit 100% inside left and right sidebars cleanly.
 - **List Spacing Optimization**: Removed trailing bottom margins on list items (`li:last-child`) and widget lists.
 - **Mobile Header Optimization**: Optimized sticky mobile header bar to a sleek 60px height.
@@ -96,42 +139,27 @@ mimrot/
 
 ### Version 1.2.0 *(August 18, 2026)*
 
-#### 🎨 WordPress Customizer Panel (`Appearance > Customize`)
-- **`CloudTech Theme Options` Panel**: Registered new theme options panel with comprehensive controls.
-- **Dynamic Sidebar Width Controls**: Added numerical controls for Left Sidebar (180px–360px) and Right Sidebar (200px–400px).
-- **Main Article Content Max-Width**: Added slider for article reading column width (600px–1100px).
-- **Sidebar Visibility Toggles**: Added checkboxes to toggle Left Sidebar and Right Sidebar (TOC) on single post pages.
-- **Brand Accent Color Picker**: Added live color control for theme primary accent color (`#f6821f`).
-- **Technical Dot Grid Toggle**: Added checkbox to enable or disable background dot grid pattern.
-- **Header & Footer Customization**: Added controls for CTA button text/link, TOC heading title, and footer copyright message.
-- **Mobile Header Button Toggle**: Added Customizer checkbox to hide/show the header Login/CTA action button on mobile screens (`@media (max-width: 900px)`).
+#### 🎨 Customizer Options & Layout Controls
+- **Dynamic Sidebar Width Controls**: Added numerical controls for Left Sidebar (180px–360px), Right Sidebar (200px–400px), and Main Article Content Max-Width (600px–1100px).
+- **Sidebar Visibility & Branding**: Added sidebar visibility toggles, brand accent color picker (`#f6821f`), technical dot grid toggle, and mobile header CTA visibility toggle.
 
 #### 🎲 Header & Navigation
-- **Random Post Button**: Added a clean, minimal "Random Article" shuffle button beside the site logo in the header with a Customizer toggle and native `?random=1` redirect.
-- **Hover Submenu Dropdowns**: Refactored navigation dropdowns to appear strictly on hover with a zero-gap `::before` hover bridge to prevent submenus from disappearing when moving the cursor.
-- **Dynamic Footer Menu**: Added `wp_nav_menu('footer')` support so footer bottom links are dynamically editable in **Appearance > Menus**.
+- **Random Post Button**: Added a minimal "Random" shuffle button beside the site logo (`/?random=1`).
+- **Hover Submenu Dropdowns**: Refactored navigation dropdowns with a zero-gap `::before` hover bridge.
 
 #### 💬 Comments Section Overhaul
-- **Custom `comments.php` Template**: Built dedicated WordPress comments template file.
-- **Minimal Comment Cards**: Formatted comments into clean cards with rounded 40px avatars, monospace date stamps, and hover borders.
-- **Nested Threading**: Added indented left vertical border lines for comment replies.
-- **Responsive Comment Form**: Redesigned comment form with a 2-column input grid, focus outlines, and primary submit button.
+- **Minimal Comment Cards**: Formatted comments into clean cards with rounded avatars, monospace date stamps, hover borders, nested reply threading, and a responsive 2-column comment form.
 
 #### 📑 Typography & Layout Refinements
 - **Compact Table of Contents**: Reduced TOC font sizes (`0.78rem`) and list item gaps for a sleeker sidebar layout.
-- **Ultra-Minimal Pagination**: Redesigned homepage & archive pagination into compact `32px` monospace ghost buttons with accent active highlights.
-
-#### ⚡ Performance & Media Optimization
-- **Disabled Automatic Image Resizing**: Added filters (`intermediate_image_sizes_advanced`, `big_image_size_threshold`, `fallback_intermediate_image_sizes`) so ONLY original uploaded images are saved to disk.
-- **Disabled HTML `srcset` & `sizes` Attributes**: Added filters site-wide (`wp_calculate_image_srcset`, `wp_calculate_image_sizes`, `wp_img_tag_add_srcset_and_sizes_attr`) to strip out HTML responsive image variant attributes.
-- **Mobile Horizontal Overflow Fix**: Added `max-width: 100% !important` to images, figures, Gutenberg embeds, and code blocks, and updated mobile grid columns to `minmax(0, 1fr)`.
+- **Ultra-Minimal Pagination**: Redesigned archive pagination into compact `32px` monospace ghost buttons with accent active highlights.
 
 ---
 
 ### Version 1.1.0 *(August 10, 2026)*
 
 - **Automated Table of Contents**: Integrated JavaScript scroll-spy (`toc.js`) with an animated indicator bar tracking active `h2` and `h3` headings.
-- **Gutenberg Editor Integration**: Added `theme.json` color/typography presets and `editor-style.css` matching front-end styles.
+- **Block Editor Integration**: Added `theme.json` color/typography presets and `editor-style.css` matching front-end styles.
 - **3-Column Grid**: Established sticky left widget sidebar, main reading column, and sticky right TOC column.
 - **Light/Dark Mode**: Built dark mode design system with inline FOUC prevention script and smooth switcher toggle.
 
@@ -139,7 +167,7 @@ mimrot/
 
 ### Version 1.0.0 *(August 1, 2026)*
 
-- **Initial Theme Release**: Launched developer-focused WordPress theme with technical grid layout, custom logo support, responsive navigation, and modular template structure.
+- **Initial Release**: Launched developer-focused technical grid theme with custom logo support, responsive navigation, and modular template structure.
 
 ---
 
