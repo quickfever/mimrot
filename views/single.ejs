@@ -1,0 +1,118 @@
+<%- include('partials/header') %>
+
+<div class="article-layout-grid">
+
+	<!-- 1. LEFT SIDEBAR (WIDGETS) -->
+	<%- include('partials/sidebar-left') %>
+
+	<!-- 2. CENTER MAIN CONTENT -->
+	<main id="primary" class="main-content-col">
+
+		<!-- Top Meta (Breadcrumbs & Category Pills) -->
+		<div class="post-meta-top">
+			<nav class="breadcrumbs-nav" aria-label="Breadcrumb Navigation">
+				<a href="/">Home</a>
+				<span>&rsaquo;</span>
+				<a href="/">Blog</a>
+				<% if (postCategories.length > 0) { %>
+					<span>&rsaquo;</span>
+					<a href="/category/<%= postCategories[0].slug %>"><%= postCategories[0].name %></a>
+				<% } %>
+			</nav>
+
+			<% if (postCategories.length > 0) { %>
+				<div class="tag-pills-group">
+					<% postCategories.forEach(function(cat) { %>
+						<a href="/category/<%= cat.slug %>" class="tag-pill"><%= cat.name %></a>
+					<% }); %>
+				</div>
+			<% } %>
+		</div>
+
+		<article id="post-<%= post.id %>" class="single-article-entry">
+
+			<!-- Entry Header -->
+			<header class="entry-header">
+				<time class="post-date-stamp" datetime="<%= post.date %>">
+					<%= post.dateDisplay %>
+				</time>
+
+				<h1 class="entry-title"><%= post.title %></h1>
+
+				<!-- Author & Meta Bar -->
+				<div class="author-meta-bar">
+					<div class="author-info">
+						<div class="author-avatars">
+							<img class="author-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=80" alt="<%= post.author %>">
+							<img class="author-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&h=120&q=80" alt="<%= post.coAuthor %>">
+						</div>
+						<div class="author-names">
+							<%= post.author %> <span>and</span> <%= post.coAuthor %>
+						</div>
+					</div>
+
+					<div class="reading-meta-tools">
+						<span class="tool-item">
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+							<%= readingTime %>
+						</span>
+						<button type="button" class="tool-item copy-url-btn" onclick="MimrotMain.copyCurrentUrl(this)">
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+							COPY URL
+						</button>
+					</div>
+				</div>
+			</header>
+
+			<!-- Entry Body Content -->
+			<div class="entry-content">
+				<%- post.content %>
+			</div>
+
+			<!-- Entry Footer -->
+			<% if (postCategories.length > 0) { %>
+				<footer class="entry-footer">
+					<div class="tag-pills-group">
+						<% postCategories.forEach(function(cat) { %>
+							<a href="/category/<%= cat.slug %>" class="tag-pill"><%= cat.name %></a>
+						<% }); %>
+					</div>
+				</footer>
+			<% } %>
+
+		</article>
+
+		<!-- Sleek, Minimal Previous & Next Post Navigation -->
+		<% if (prevPost || nextPost) { %>
+			<nav class="post-navigation-minimal" aria-label="Post Navigation">
+				<div class="post-nav-grid">
+					<% if (prevPost) { %>
+						<a href="/post/<%= prevPost.slug %>" class="post-nav-card nav-previous">
+							<span class="post-nav-direction">&larr; PREVIOUS ARTICLE</span>
+							<span class="post-nav-title"><%= prevPost.title %></span>
+						</a>
+					<% } else { %>
+						<div></div>
+					<% } %>
+
+					<% if (nextPost) { %>
+						<a href="/post/<%= nextPost.slug %>" class="post-nav-card nav-next">
+							<span class="post-nav-direction">NEXT ARTICLE &rarr;</span>
+							<span class="post-nav-title"><%= nextPost.title %></span>
+						</a>
+					<% } %>
+				</div>
+			</nav>
+		<% } %>
+
+		<!-- Comments Section -->
+		<%- include('partials/comments') %>
+
+	</main>
+
+	<!-- 3. RIGHT SIDEBAR (TABLE OF CONTENTS) -->
+	<%- include('partials/sidebar-right') %>
+
+</div>
+
+<%- include('partials/footer') %>

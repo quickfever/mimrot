@@ -1,0 +1,28 @@
+<%- include('partials/header') %>
+
+<div class="article-layout-grid">
+
+	<!-- Left Sidebar (Widgets) -->
+	<%- include('partials/sidebar-left') %>
+
+	<!-- Main Content Column -->
+	<main id="primary" class="main-content-col">
+
+		<article id="page-<%= page.slug %>">
+			<header class="entry-header">
+				<h1 class="entry-title"><%= page.title %></h1>
+			</header>
+
+			<div class="entry-content">
+				<%- page.content %>
+			</div>
+		</article>
+
+	</main>
+
+	<!-- Right Sidebar -->
+	<%- include('partials/sidebar-right') %>
+
+</div>
+
+<%- include('partials/footer') %>

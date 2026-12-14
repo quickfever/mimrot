@@ -1,0 +1,101 @@
+<section id="comments" class="comments-area">
+
+	<%
+		const totalCount = comments.reduce(function(acc, c) {
+			return acc + 1 + (c.replies ? c.replies.length : 0);
+		}, 0);
+	%>
+
+	<% if (totalCount > 0) { %>
+		<h2 class="comments-title">
+			<%= totalCount === 1 ? '1 COMMENT' : totalCount + ' COMMENTS' %>
+		</h2>
+
+		<ol class="comment-list">
+			<% comments.forEach(function(comment) { %>
+				<li id="comment-<%= comment.id %>" class="comment">
+					<article class="comment-body">
+						<footer class="comment-meta">
+							<div class="comment-author vcard">
+								<img class="avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&h=80&q=80" alt="<%= comment.author %>" width="40" height="40">
+								<b class="fn">
+									<% if (comment.url) { %>
+										<a href="<%= comment.url %>" rel="external nofollow ugc" target="_blank"><%= comment.author %></a>
+									<% } else { %>
+										<%= comment.author %>
+									<% } %>
+								</b>
+							</div>
+							<div class="comment-metadata">
+								<a href="#comment-<%= comment.id %>"><%= comment.dateDisplay %></a>
+							</div>
+						</footer>
+
+						<div class="comment-content">
+							<p><%= comment.content %></p>
+						</div>
+
+						<div class="reply">
+							<a href="#respond" class="comment-reply-link" data-reply-id="<%= comment.id %>" data-reply-author="<%= comment.author %>">Reply</a>
+						</div>
+					</article>
+
+					<% if (comment.replies && comment.replies.length > 0) { %>
+						<ol class="children">
+							<% comment.replies.forEach(function(reply) { %>
+								<li id="comment-<%= reply.id %>" class="comment">
+									<article class="comment-body">
+										<footer class="comment-meta">
+											<div class="comment-author vcard">
+												<img class="avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&h=80&q=80" alt="<%= reply.author %>" width="40" height="40">
+												<b class="fn"><%= reply.author %></b>
+											</div>
+											<div class="comment-metadata">
+												<a href="#comment-<%= reply.id %>"><%= reply.dateDisplay %></a>
+											</div>
+										</footer>
+										<div class="comment-content">
+											<p><%= reply.content %></p>
+										</div>
+									</article>
+								</li>
+							<% }); %>
+						</ol>
+					<% } %>
+				</li>
+			<% }); %>
+		</ol>
+	<% } %>
+
+	<div id="respond" class="comment-respond">
+		<h3 id="reply-title" class="comment-reply-title">
+			<span id="reply-title-text">LEAVE A COMMENT</span>
+			<small>
+				<a id="cancel-comment-reply-link" href="#respond" style="display:none;">Cancel Reply</a>
+			</small>
+		</h3>
+		<form action="/post/<%= post.slug %>/comments" method="post" id="commentform" class="comment-form">
+			<input type="hidden" name="parentId" id="comment-parent-id" value="">
+			<p class="comment-form-author">
+				<label for="author" class="form-label">Name *</label>
+				<input id="author" name="author" type="text" placeholder="Your name" required="required" />
+			</p>
+			<p class="comment-form-email">
+				<label for="email" class="form-label">Email *</label>
+				<input id="email" name="email" type="email" placeholder="your@email.com" required="required" />
+			</p>
+			<p class="comment-form-url">
+				<label for="url" class="form-label">Website (optional)</label>
+				<input id="url" name="url" type="url" placeholder="https://yourwebsite.com" />
+			</p>
+			<p class="comment-form-comment">
+				<label for="comment" class="form-label">Comment</label>
+				<textarea id="comment" name="comment" cols="45" rows="4" placeholder="Write your response here..." required="required"></textarea>
+			</p>
+			<p class="form-submit">
+				<button type="submit" class="btn-primary comment-submit-btn">Post Comment</button>
+			</p>
+		</form>
+	</div>
+
+</section>

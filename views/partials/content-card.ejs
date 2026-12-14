@@ -1,0 +1,24 @@
+<article id="post-<%= post.id %>" class="post-card">
+
+	<div class="post-card-body">
+
+		<div class="post-card-meta">
+			<%= post.cardDate %> &bull; <%= estimateReadingTime(post.content) %>
+		</div>
+
+		<h2 class="post-card-title">
+			<a href="/post/<%= post.slug %>"><%= post.title %></a>
+		</h2>
+
+		<div class="post-card-excerpt">
+			<p><%= post.excerpt %></p>
+		</div>
+
+		<div class="post-card-footer">
+			<span class="post-card-author"><%= post.author %></span>
+			<a href="/post/<%= post.slug %>" class="post-card-readmore">Read Article &rarr;</a>
+		</div>
+
+	</div>
+
+</article>

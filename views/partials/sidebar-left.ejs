@@ -1,0 +1,42 @@
+<aside id="secondary-left" class="left-sidebar-col" aria-label="Left Widget Area">
+	<div class="left-sidebar-inner">
+
+		<!-- Default Widget 1: Categories -->
+		<section class="widget widget_categories">
+			<h3 class="widget-title">EXPLORE TOPICS</h3>
+			<ul>
+				<% categories.forEach(function(cat) { %>
+					<li>
+						<a href="/category/<%= cat.slug %>">
+							<%= cat.name %> <span class="cat-count">(<%= cat.count %>)</span>
+						</a>
+					</li>
+				<% }); %>
+			</ul>
+		</section>
+
+		<!-- Default Widget 2: Recent Posts -->
+		<section class="widget widget_recent_entries">
+			<h3 class="widget-title">FEATURED READS</h3>
+			<ul>
+				<% recentPosts.forEach(function(item) { %>
+					<li><a href="/post/<%= item.slug %>"><%= item.title %></a></li>
+				<% }); %>
+			</ul>
+		</section>
+
+		<!-- Default Widget 3: Discuss Online & Social Sharing -->
+		<div class="discuss-online-block">
+			<h3 class="widget-title">DISCUSS ONLINE</h3>
+			<div class="social-circle-grid">
+				<a href="https://news.ycombinator.com" target="_blank" rel="noopener noreferrer" class="social-pill" title="Hacker News">Y</a>
+				<a href="https://x.com" target="_blank" rel="noopener noreferrer" class="social-pill" title="X (Twitter)">X</a>
+				<a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="social-pill" title="LinkedIn">in</a>
+				<a href="https://bsky.app" target="_blank" rel="noopener noreferrer" class="social-pill" title="Bluesky">&#129419;</a>
+				<a href="https://reddit.com" target="_blank" rel="noopener noreferrer" class="social-pill" title="Reddit">r/</a>
+				<a href="https://mastodon.social" target="_blank" rel="noopener noreferrer" class="social-pill" title="Mastodon">M</a>
+			</div>
+		</div>
+
+	</div>
+</aside>

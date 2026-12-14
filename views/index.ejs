@@ -1,0 +1,82 @@
+<%- include('partials/header') %>
+
+<div class="article-layout-grid">
+
+	<!-- Left Sidebar (Widgets) -->
+	<%- include('partials/sidebar-left') %>
+
+	<!-- Main Content Column -->
+	<main id="primary" class="main-content-col">
+
+		<header class="archive-header">
+			<h1 class="entry-title archive-title"><%= archiveTitle %></h1>
+			<p class="archive-description"><%= archiveDescription %></p>
+		</header>
+
+		<% if (posts.length > 0) { %>
+
+			<div class="posts-list-grid">
+				<% posts.forEach(function(post) { %>
+					<%- include('partials/content-card', { post: post }) %>
+				<% }); %>
+			</div>
+
+			<% if (totalPages > 1) { %>
+				<div class="pagination-wrapper">
+					<nav class="navigation pagination" aria-label="Posts Pagination">
+						<div class="nav-links">
+							<% if (currentPage > 1) { %>
+								<a class="prev page-numbers" href="/?page=<%= currentPage - 1 %><%= searchQuery ? '&s=' + encodeURIComponent(searchQuery) : '' %>">&larr; Previous</a>
+							<% } %>
+							<% for (let p = 1; p <= totalPages; p++) { %>
+								<% if (p === currentPage) { %>
+									<span aria-current="page" class="page-numbers current"><%= p %></span>
+								<% } else { %>
+									<a class="page-numbers" href="/?page=<%= p %><%= searchQuery ? '&s=' + encodeURIComponent(searchQuery) : '' %>"><%= p %></a>
+								<% } %>
+							<% } %>
+							<% if (currentPage < totalPages) { %>
+								<a class="next page-numbers" href="/?page=<%= currentPage + 1 %><%= searchQuery ? '&s=' + encodeURIComponent(searchQuery) : '' %>">Next &rarr;</a>
+							<% } %>
+						</div>
+					</nav>
+				</div>
+			<% } %>
+
+		<% } else { %>
+
+			<p class="no-posts-found">No posts found.</p>
+
+		<% } %>
+
+	</main>
+
+	<!-- Right Column: Subscribe Widget for Archive Symmetry -->
+	<aside class="right-sidebar-col">
+		<div class="subscribe-widget">
+			<div class="toc-header">SUBSCRIBE TO UPDATES</div>
+			<p class="subscribe-description">Get technical deep dives delivered straight to your inbox.</p>
+			<% if (subscribed) { %>
+				<p class="subscribe-description" style="color: var(--color-accent); font-weight: 600;">Subscribed! Thanks for joining.</p>
+			<% } %>
+			<form class="subscribe-form" action="/subscribe" method="post">
+				<input type="email" name="email" class="subscribe-input" placeholder="you@company.com" required />
+				<button type="submit" class="btn-primary subscribe-btn">Subscribe</button>
+			</form>
+
+			<% if (site.enableGoogleSourceBtn) { %>
+				<div class="google-source-wrapper">
+					<a href="<%= site.googleSourceUrl %>" target="_blank" rel="noopener noreferrer" class="google-source-btn">
+						<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+							<path d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032 s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2 C6.721,2,2,6.721,2,12.545S6.721,23.09,12.545,23.09c6.305,0,10.455-4.433,10.455-10.636c0-0.785-0.084-1.425-0.211-2.215H12.545z"/>
+						</svg>
+						<span>Add as preferred source on Google</span>
+					</a>
+				</div>
+			<% } %>
+		</div>
+	</aside>
+
+</div>
+
+<%- include('partials/footer') %>

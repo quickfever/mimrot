@@ -1,0 +1,12 @@
+<form role="search" method="get" class="search-form minimal-search-form" action="/">
+	<div class="search-input-wrapper">
+		<svg class="search-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+			<circle cx="11" cy="11" r="8"></circle>
+			<line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+		</svg>
+		<input type="search" id="search-form-input" class="search-field" placeholder="Search articles, topics, or keywords..." value="<%= searchQuery %>" name="s" autocomplete="off" required />
+		<button type="submit" class="search-submit-btn" aria-label="Search">
+			<span>Search</span>
+		</button>
+	</div>
+</form>
