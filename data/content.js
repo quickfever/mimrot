@@ -75,6 +75,16 @@ export const posts = [
         When evaluating agentic systems, risk isn't static. An agent performing data collection for search indexing presents a drastically lower risk profile than an autonomous agent attempting high-frequency credential stuffing. Trust must be earned dynamically through cryptographic signatures and verified behavioral patterns.
       </p>
 
+      <h3>Cryptographic Verification at the Perimeter</h3>
+      <p>
+        HTTP Message Signatures allow automated clients to attach verifiable public-key proofs to every request, separating legitimate developer agents from spoofed traffic without relying on brittle IP allowlists.
+      </p>
+
+      <h4>Key Rotation &amp; Replay Protection</h4>
+      <p>
+        Short-lived key identifiers paired with monotonic timestamps ensure captured signatures cannot be replayed across endpoints or reused after credential revocation.
+      </p>
+
       <pre data-lang="javascript"><code><span class="token keyword">export async function</span> <span class="token function">verifyAgentSignature</span>(request, publicKey) {
   <span class="token keyword">const</span> signature = request.headers.<span class="token function">get</span>(<span class="token string">'Signature'</span>);
   <span class="token keyword">const</span> input = request.headers.<span class="token function">get</span>(<span class="token string">'Signature-Input'</span>);

@@ -1,73 +1,76 @@
-# Mimrot
+# Mimrot — WordPress Theme
 
-**Mimrot** is a high-performance, developer-focused technical blog and publishing theme featuring a technical grid aesthetic, dark/light design system, a 3-column article layout, automated scroll-spy Table of Contents (desktop sticky + mobile/tablet collapsible), framed code blocks with one-click copy, and an interactive theme preview—now powered by Node.js, Express, and EJS.
+**Mimrot** is a high-performance, developer-focused WordPress theme featuring a technical grid aesthetic, dark/light design system, a 3-column article layout, automated scroll-spy Table of Contents (desktop sticky + mobile/tablet collapsible), framed code blocks with one-click copy, Gutenberg block editor presets, and a built-in local Node.js preview server.
 
 ![Theme Screenshot](screenshot.png)
 
 ## ✨ Features
 
+- **Ready for WordPress Upload**: Includes complete PHP 7.4+/8.x-safe WordPress templates (`index.php`, `single.php`, `page.php`, `header.php`, `footer.php`, `functions.php`, `comments.php`, `404.php`, `searchform.php`, sidebars, and `template-parts/`), valid `theme.json` (v2), and `style.css` theme headers.
 - **Technical Grid Aesthetic & Dark/Light System**: Clean, high-contrast typography (`Space Grotesk`, `Inter`, `Fira Code`) with `#f6821f` accents, FOUC-free dark/light mode with synced sun/moon toggle, and WCAG-friendly dark-mode muted text contrast.
-- **Featured Homepage & Archive Hierarchy**: Promotes the latest article into a full-width featured lead card with a `LATEST` badge, compact topic tags on every card, category filtering, full-text search, and query-preserving pagination.
+- **Featured Homepage & Archive Hierarchy**: Promotes the latest article into a full-width featured lead card with a `LATEST` badge, compact topic tags on every card, category filtering, full-text search, and clean pagination.
 - **3-Column Article Layout**:
-  - **Left Sidebar**: Top-aligned Explore Topics, Featured Reads, and Discuss Online widgets.
+  - **Left Sidebar**: Top-aligned WordPress widget area with Explore Topics, Featured Reads, and Discuss Online fallbacks.
   - **Main Content**: Breadcrumbs, category pills, reading-time estimates, copy-URL button, framed code blocks with language headers and Copy buttons, styled tables, previous/next article navigation, and threaded reader comments.
   - **Right Sidebar**: Automated scroll-spy Table of Contents (`toc.js`) with a smooth sliding active indicator bar.
 - **Reading Progress & Mobile Experience**: Subtle `2px` accent reading-progress bar anchored under the sticky header, collapsible "On This Page" TOC dropdown on viewports `<= 1200px`, and a slide-over mobile navigation drawer.
 - **Command-K Search & Random Discovery**: Instant `Ctrl+K` / `⌘+K` search modal with `Esc` dismissal plus a smart `?random=1` shuffle button that avoids repeating the current post.
-- **Interactive Preview (`/demo/`)**: Built-in live customizer toolbar with accent color picker, dot-grid toggle, logo switcher, widget toggles, and Single/Archive view switcher.
-- **Hardened Node.js Server**: Express + EJS server with iframe-safe security headers, bounded payloads and in-memory stores, sanitized URLs/inputs, custom SVG favicon, and `/api/health` readiness endpoint.
+- **Collapsible & Linkable Section Headings (H2–H4)**: Lightweight, zero-dependency progressive enhancement (`inc/heading-fold.php`, `heading-fold.css`, `heading-fold.js`) on singular posts and pages with a thin left-gutter chevron and right-side copy-link icon on hover, nested folding, `#hash` auto-expansion, keyboard/ARIA accessibility, and print safety.
+- **Interactive Preview & Clean Theme ZIP Export**: Includes a local Node.js preview server (`/`, `/demo/`) with a one-click `/download-wp-theme` endpoint that packages only the WordPress theme files into a clean `.zip`.
 
 ## 📁 Repository Structure
 
 ```text
 mimrot/
-├── server.js                  # Express server, routes, security headers & error handling
-├── package.json               # Node.js scripts & dependencies (Express, EJS)
-├── style.css                  # Main theme stylesheet & design tokens (v1.3.0)
-├── theme.json                 # Design palette & typography presets
-├── screenshot.png             # Theme preview graphic
-├── data/
-│   └── content.js             # In-memory posts, categories, pages & comments store
-├── views/
-│   ├── index.ejs              # Homepage, category archive & search listing
-│   ├── single.ejs             # 3-column single post template
-│   ├── page.ejs               # Standard page template
-│   ├── 404.ejs                # 404 error page template
-│   └── partials/              # Modular header, footer, sidebars, cards, search & comments
+├── style.css                  # Main WordPress theme stylesheet & metadata (v1.3.0)
+├── theme.json                 # Block editor color & typography presets (version 2)
+├── functions.php              # Theme setup, Customizer options, widgets & asset enqueuing
+├── header.php                 # Site header, navigation, theme toggle & reading progress bar
+├── footer.php                 # Site footer, search modal & mobile navigation drawer
+├── index.php                  # Homepage, category archive & search listing
+├── single.php                 # 3-column single post template
+├── page.php                   # Standard page template with mobile/desktop TOC
+├── sidebar-left.php           # Left sidebar widget area
+├── sidebar-right.php          # Right sidebar Table of Contents & widgets
+├── comments.php               # Threaded comments & responsive comment form
+├── searchform.php             # Minimal embedded search bar template
+├── 404.php                    # 404 error page template
+├── screenshot.png             # WordPress theme preview graphic
+├── template-parts/            # Modular card & single post templates
+├── inc/
+│   └── heading-fold.php       # Singular post/page collapsible & linkable heading loader
 ├── assets/
-│   ├── css/editor-style.css   # Block editor typography & formatting styles
+│   ├── css/
+│   │   ├── editor-style.css   # Gutenberg block editor styles
+│   │   └── heading-fold.css   # Zero-shift collapsible & linkable heading styles
 │   └── js/
+│       ├── heading-fold.js    # Vanilla JS recursive section folding & anchor copy
 │       ├── main.js            # Theme toggle, search modal, code framing, progress bar & drawer
 │       └── toc.js             # Desktop scroll-spy & mobile collapsible TOC engine
-└── demo/
-    └── index.html             # Standalone interactive theme customizer preview
+├── demo/                      # Standalone interactive HTML preview
+└── server.js / views / data   # Optional local Node.js preview server (excluded from WP ZIP)
 ```
 
-## 🚀 Quick Start
+## 🚀 WordPress Installation
 
-1. Clone this repository:
-   ```bash
-   git clone <repository-url>
-   cd mimrot
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Start the server (binds to `0.0.0.0:3000`):
-   ```bash
-   npm run dev
-   ```
-4. Open `http://localhost:3000` in your browser.
+### Option A: Upload Directly from GitHub
+1. Download this repository as a `.zip` file (`Code > Download ZIP`) — ensure `node_modules/` is not included if zipping locally.
+2. In your WordPress admin dashboard, navigate to **Appearance > Themes > Add New > Upload Theme**.
+3. Upload the `.zip` file and click **Install Now**, then **Activate**.
 
-### Key Routes
+### Option B: Export a Clean WordPress-Only Theme ZIP
+1. Run the local preview (`npm install && npm run dev`).
+2. Open `http://localhost:3000/demo/` and click **Download WP Theme (.zip)** (or visit `/download-wp-theme`) to download `mimrot-wp-theme-v1.3.0.zip` containing only the pure WordPress theme files under `mimrot/`.
+3. Upload `mimrot-wp-theme-v1.3.0.zip` in **Appearance > Themes > Add New > Upload Theme**.
 
-- `/` — Blog homepage (supports `?s=<query>`, `?category=<slug>`, `?page=<n>`, and `?random=1`)
-- `/post/:slug` — Single article view with scroll-spy TOC and threaded comments
-- `/category/:slug` — Topic-filtered archive
-- `/page/:slug` — Standard pages (`about`, `resources`, `pricing`, `privacy`, `terms`)
-- `/demo/` — Interactive theme customizer preview
-- `/api/health` — Server health check JSON endpoint
+## 💻 Local Preview (Optional)
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000` for the live blog preview or `http://localhost:3000/demo/` for the interactive customizer preview.
 
 ---
 
@@ -75,10 +78,11 @@ mimrot/
 
 ### Version 1.3.0 *(December 14, 2026)*
 
-#### ⚡ Node.js Express + EJS Runtime Migration
-- **Full Express + EJS Server**: Migrated PHP templates to modular EJS views (`views/` & `views/partials/`) backed by `server.js` and an in-memory content/comments/subscribers store (`data/content.js`).
-- **Server Hardening & Diagnostics**: Disabled `X-Powered-By`, added iframe-safe security headers (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`), enforced `16kb` request body limits, validated/bounded comments and subscriptions, added `/favicon.svg` & `/api/health`, and added clean Express error handling with graceful shutdown.
-- **Smart Random Article Redirect**: Updated `/?random=1` to exclude the currently viewed article so readers always jump to a new post.
+#### 🧩 WordPress Upload & PHP 8.x Compatibility Fixes
+- **Restored & Upgraded All WordPress PHP Templates**: Added complete WordPress template hierarchy (`index.php`, `single.php`, `page.php`, `header.php`, `footer.php`, `functions.php`, `comments.php`, `searchform.php`, `sidebar-left.php`, `sidebar-right.php`, `404.php`, and `template-parts/`) updated with all v1.3.0 features.
+- **Fixed `theme.json` Schema**: Changed `"version": "2"` (string) to `"version": 2` (integer) to prevent WordPress `WP_Theme_JSON_Resolver` validation errors.
+- **WordPress Theme Metadata & PHP 8 Safety**: Added `Requires at least: 6.0`, `Tested up to: 6.7`, and `Requires PHP: 7.4` in `style.css`; replaced `strip_tags()` with `wp_strip_all_tags()`, replaced hardcoded author avatars with native `get_avatar()`, guarded `wp_body_open()`, and added `/download-wp-theme` clean ZIP packaging.
+- **Smart Random Article Redirect**: Updated `/?random=1` to avoid redirecting back to the currently viewed post.
 
 #### 🎨 Design & Visual Polish
 - **Featured Homepage Hierarchy**: Promoted the newest post to a full-width featured lead card (`post-card--featured`) with a `LATEST` badge, added clickable topic tags to every post card, and refined hover elevation and arrow transitions.

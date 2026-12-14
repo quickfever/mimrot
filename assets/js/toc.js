@@ -56,9 +56,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const tocItems = [];
 
   headings.forEach((heading, index) => {
+    const labelNode = heading.querySelector('.hf-heading-text') || heading;
+    const headingText = labelNode.textContent.trim();
+
     const baseId = heading.id
       ? heading.id.trim()
-      : heading.textContent
+      : headingText
+          .normalize('NFKD')
+          .replace(/[\u0300-\u036f]/g, '')
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, '-')
           .replace(/(^-|-$)/g, '') || `section-${index + 1}`;
@@ -72,7 +77,6 @@ document.addEventListener('DOMContentLoaded', () => {
     heading.id = uniqueId;
 
     const levelClass = `level-${heading.tagName.toLowerCase()}`;
-    const headingText = heading.textContent.trim();
 
     let desktopLi = null;
     let desktopLink = null;
@@ -124,7 +128,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const targetElement = document.getElementById(id);
     if (!targetElement) return;
     setActiveIndex(index);
-    targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const reduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.requestAnimationFrame(() => {
+      targetElement.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    });
     if (history.replaceState) {
       history.replaceState(null, '', `#${id}`);
     }

@@ -75,7 +75,9 @@
 
 			<!-- Entry Body Content -->
 			<div class="entry-content">
-				<%- post.content %>
+				<div class="hf-content" data-hf-root="1" data-hf-post-id="<%= post.id %>" data-hf-permalink="<%= permalink %>">
+					<%- post.content %>
+				</div>
 			</div>
 
 			<!-- Entry Footer -->

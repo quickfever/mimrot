@@ -11,6 +11,7 @@ import {
   estimateReadingTime,
   getCategoriesWithCounts,
 } from './data/content.js';
+import { buildWordPressThemeZip } from './lib/wpThemeZip.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -64,6 +65,15 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', version: '1.3.0' });
 });
 
+// Clean WordPress Theme ZIP Download (only WP theme files under mimrot/)
+app.get('/download-wp-theme', (req, res) => {
+  const zipBuffer = buildWordPressThemeZip(__dirname);
+  res.setHeader('Content-Type', 'application/zip');
+  res.setHeader('Content-Disposition', 'attachment; filename="mimrot-wp-theme-v1.3.0.zip"');
+  res.setHeader('Content-Length', String(zipBuffer.length));
+  res.send(zipBuffer);
+});
+
 function sanitizeWebsiteUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== 'string') return '';
   const trimmed = rawUrl.trim();
@@ -81,11 +91,14 @@ function sanitizeWebsiteUrl(rawUrl) {
 
 function getCommonViewData(req, extra = {}) {
   const categoriesWithCounts = getCategoriesWithCounts();
+  const host = req.get('host');
+  const permalink = host ? `${req.protocol}://${host}${req.path}` : req.path;
   return {
     site: siteConfig,
     categories: categoriesWithCounts,
     recentPosts: posts.slice(0, 4),
     currentPath: req.path,
+    permalink,
     searchQuery: typeof req.query.s === 'string' ? req.query.s.trim() : '',
     activeCategory: '',
     subscribed: req.query.subscribed === '1',

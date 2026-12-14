@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/assets/css/heading-fold.css">
   <script>
     (function () {
       try {
@@ -152,6 +153,7 @@
       <button type="button" id="btn-view-archive" class="demo-btn" onclick="switchView('archive')">Blog Archive View</button>
       <button type="button" class="demo-btn" onclick="openWidgetEditor()">Customizer &amp; Widgets</button>
       <button type="button" class="demo-btn" onclick="MimrotMain.toggleTheme()">Toggle Theme</button>
+      <a href="/download-wp-theme" class="demo-btn" style="background:#059669; border-color:#059669; color:#ffffff;">Download WP Theme (.zip)</a>
     </div>
   </div>
 
@@ -298,6 +300,7 @@
 
         <!-- Article Body -->
         <article class="entry-content">
+          <div class="hf-content" data-hf-root="1">
           <p>
             The Internet isn't a single lane of traffic. For a long time, the rule of thumb in web security was that bots are bad, while humans are good. Of course, we're far past this generalization. Humans can be fraudulent, and bots can be helpful at different levels. Site owners actively want some automated traffic to interact with our sites to make the Internet functional and discoverable.
           </p>
@@ -334,6 +337,7 @@
           <p>
             By adopting granular security rules and automated agent management, site owners can capture the benefits of AI automation while safeguarding infrastructure.
           </p>
+          </div>
         </article>
 
         <!-- Sleek, Minimal Previous & Next Post Navigation Block -->
@@ -482,7 +486,8 @@
   </div>
 
   <script src="/assets/js/main.js"></script>
-  <script src="/assets/js/toc.js"></script>
+  <script src="/assets/js/heading-fold.js" defer></script>
+  <script src="/assets/js/toc.js" defer></script>
   <script>
     let customLogoActive = false;
 
