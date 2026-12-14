@@ -16,8 +16,8 @@
 		<% if (posts.length > 0) { %>
 
 			<div class="posts-list-grid">
-				<% posts.forEach(function(post) { %>
-					<%- include('partials/content-card', { post: post }) %>
+				<% posts.forEach(function(post, index) { %>
+					<%- include('partials/content-card', { post: post, featured: index === 0 && currentPage === 1 && !searchQuery && posts.length > 1 }) %>
 				<% }); %>
 			</div>
 
@@ -26,17 +26,17 @@
 					<nav class="navigation pagination" aria-label="Posts Pagination">
 						<div class="nav-links">
 							<% if (currentPage > 1) { %>
-								<a class="prev page-numbers" href="/?page=<%= currentPage - 1 %><%= searchQuery ? '&s=' + encodeURIComponent(searchQuery) : '' %>">&larr; Previous</a>
+								<a class="prev page-numbers" href="<%= buildPageUrl(currentPage - 1) %>">&larr; Previous</a>
 							<% } %>
 							<% for (let p = 1; p <= totalPages; p++) { %>
 								<% if (p === currentPage) { %>
 									<span aria-current="page" class="page-numbers current"><%= p %></span>
 								<% } else { %>
-									<a class="page-numbers" href="/?page=<%= p %><%= searchQuery ? '&s=' + encodeURIComponent(searchQuery) : '' %>"><%= p %></a>
+									<a class="page-numbers" href="<%= buildPageUrl(p) %>"><%= p %></a>
 								<% } %>
 							<% } %>
 							<% if (currentPage < totalPages) { %>
-								<a class="next page-numbers" href="/?page=<%= currentPage + 1 %><%= searchQuery ? '&s=' + encodeURIComponent(searchQuery) : '' %>">Next &rarr;</a>
+								<a class="next page-numbers" href="<%= buildPageUrl(currentPage + 1) %>">Next &rarr;</a>
 							<% } %>
 						</div>
 					</nav>
@@ -45,7 +45,7 @@
 
 		<% } else { %>
 
-			<p class="no-posts-found">No posts found.</p>
+			<p class="no-posts-found">No posts found matching your criteria. <a href="/">View all articles</a>.</p>
 
 		<% } %>
 
@@ -57,10 +57,12 @@
 			<div class="toc-header">SUBSCRIBE TO UPDATES</div>
 			<p class="subscribe-description">Get technical deep dives delivered straight to your inbox.</p>
 			<% if (subscribed) { %>
-				<p class="subscribe-description" style="color: var(--color-accent); font-weight: 600;">Subscribed! Thanks for joining.</p>
+				<div class="status-notice is-success" role="status">Subscribed! Thanks for joining.</div>
+			<% } else if (subscribeError) { %>
+				<div class="status-notice is-error" role="alert">Please enter a valid email address.</div>
 			<% } %>
 			<form class="subscribe-form" action="/subscribe" method="post">
-				<input type="email" name="email" class="subscribe-input" placeholder="you@company.com" required />
+				<input type="email" name="email" class="subscribe-input" placeholder="you@company.com" aria-label="Email address" required />
 				<button type="submit" class="btn-primary subscribe-btn">Subscribe</button>
 			</form>
 

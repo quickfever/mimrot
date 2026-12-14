@@ -13,6 +13,14 @@
 				<h1 class="entry-title"><%= page.title %></h1>
 			</header>
 
+			<details id="mobile-toc" class="mobile-toc">
+				<summary class="mobile-toc-summary">
+					<span><%= site.tocTitle %></span>
+					<svg class="mobile-toc-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+				</summary>
+				<ul id="mobile-toc-list" class="mobile-toc-list"></ul>
+			</details>
+
 			<div class="entry-content">
 				<%- page.content %>
 			</div>

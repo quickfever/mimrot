@@ -36,19 +36,53 @@
 </footer>
 
 <!-- Copy Toast Feedback Notification -->
-<div id="copy-toast" class="copy-toast" role="alert" aria-live="polite">
-	<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+<div id="copy-toast" class="copy-toast" role="status" aria-live="polite">
+	<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
 	<span>Article URL copied to clipboard!</span>
 </div>
 
 <!-- Search Modal Overlay -->
-<div id="search-modal" class="search-modal" style="display:none;">
+<div id="search-modal" class="search-modal" role="dialog" aria-modal="true" aria-labelledby="search-modal-heading" aria-hidden="true">
 	<div class="search-modal-box">
 		<div class="search-modal-header">
-			<h3 class="search-modal-title">Search Articles</h3>
+			<h3 id="search-modal-heading" class="search-modal-title">Search Articles</h3>
 			<button id="search-modal-close" type="button" class="icon-btn search-modal-close-btn" aria-label="Close Search Modal">&times;</button>
 		</div>
 		<%- include('searchform') %>
+		<div class="search-modal-hint">
+			<span>Press <kbd>Enter</kbd> to search</span>
+			<span><kbd>Esc</kbd> to close</span>
+		</div>
+	</div>
+</div>
+
+<!-- Mobile Navigation Drawer -->
+<div id="mobile-nav-drawer" class="mobile-nav-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation" aria-hidden="true">
+	<div class="mobile-nav-panel">
+		<div class="mobile-nav-header">
+			<strong class="brand-logo"><%= site.name %></strong>
+			<button id="mobile-nav-close" type="button" class="icon-btn search-modal-close-btn" aria-label="Close Navigation">&times;</button>
+		</div>
+
+		<div>
+			<h3 class="widget-title">NAVIGATION</h3>
+			<ul class="mobile-nav-links">
+				<li><a href="/">All Articles</a></li>
+				<li><a href="/page/resources">Resources</a></li>
+				<li><a href="/page/pricing">Pricing</a></li>
+				<li><a href="/page/about">About</a></li>
+				<li><a href="/demo/">Interactive Theme Demo</a></li>
+			</ul>
+		</div>
+
+		<div>
+			<h3 class="widget-title">TOPICS</h3>
+			<ul class="mobile-nav-links">
+				<% categories.forEach(function(cat) { %>
+					<li><a href="/category/<%= cat.slug %>"><%= cat.name %> (<%= cat.count %>)</a></li>
+				<% }); %>
+			</ul>
+		</div>
 	</div>
 </div>
 

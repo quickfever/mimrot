@@ -17,16 +17,32 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
+const MAX_COMMENTS_PER_POST = 100;
+const MAX_SUBSCRIBERS = 1000;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#f6821f"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>`;
+
+app.disable('x-powered-by');
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+// Security headers (iframe-safe)
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
 
-// Explicitly serve only public theme assets (CSS, JS, demo, screenshot)
-app.use('/assets', express.static(path.join(__dirname, 'assets')));
-app.use('/demo', express.static(path.join(__dirname, 'demo')));
+app.use(express.urlencoded({ extended: true, limit: '16kb' }));
+app.use(express.json({ limit: '16kb' }));
+
+// Explicitly serve only public theme assets
+const staticOptions = { etag: true, maxAge: '1h' };
+app.use('/assets', express.static(path.join(__dirname, 'assets'), staticOptions));
+app.use('/demo', express.static(path.join(__dirname, 'demo'), staticOptions));
+
 app.get('/style.css', (req, res) => {
   res.sendFile(path.join(__dirname, 'style.css'));
 });
@@ -35,6 +51,17 @@ app.get('/screenshot.png', (req, res) => {
 });
 app.get('/theme.json', (req, res) => {
   res.sendFile(path.join(__dirname, 'theme.json'));
+});
+app.get('/favicon.svg', (req, res) => {
+  res.type('image/svg+xml').setHeader('Cache-Control', 'public, max-age=86400').send(FAVICON_SVG);
+});
+app.get('/favicon.ico', (req, res) => {
+  res.status(204).end();
+});
+
+// Lightweight health check
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', version: '1.2.3' });
 });
 
 function sanitizeWebsiteUrl(rawUrl) {
@@ -59,9 +86,12 @@ function getCommonViewData(req, extra = {}) {
     categories: categoriesWithCounts,
     recentPosts: posts.slice(0, 4),
     currentPath: req.path,
-    searchQuery: typeof req.query.s === 'string' ? req.query.s : '',
+    searchQuery: typeof req.query.s === 'string' ? req.query.s.trim() : '',
     activeCategory: '',
     subscribed: req.query.subscribed === '1',
+    subscribeError: req.query.subscribeError === '1',
+    commentPosted: req.query.commentPosted === '1',
+    commentError: req.query.commentError === '1',
     isSingle: false,
     pageTitle: siteConfig.name,
     metaDescription: siteConfig.description,
@@ -78,11 +108,21 @@ app.get('/demo', (req, res) => {
 // Homepage, search (?s=), random post redirect (?random=1), and pagination
 app.get('/', (req, res) => {
   if (req.query.random === '1' && posts.length > 0) {
-    const randomPost = posts[Math.floor(Math.random() * posts.length)];
+    let excludeSlug = typeof req.query.exclude === 'string' ? req.query.exclude.trim() : '';
+    if (!excludeSlug) {
+      const referer = req.get('referer') || '';
+      const match = referer.match(/\/post\/([^/?#]+)/);
+      if (match) excludeSlug = decodeURIComponent(match[1]);
+    }
+    const candidates = posts.length > 1 && excludeSlug
+      ? posts.filter((p) => p.slug !== excludeSlug)
+      : posts;
+    const pool = candidates.length > 0 ? candidates : posts;
+    const randomPost = pool[Math.floor(Math.random() * pool.length)];
     return res.redirect(`/post/${randomPost.slug}`);
   }
 
-  const searchQuery = typeof req.query.s === 'string' ? req.query.s.trim() : '';
+  const searchQuery = typeof req.query.s === 'string' ? req.query.s.trim().slice(0, 120) : '';
   const categorySlug = typeof req.query.category === 'string' ? req.query.category.trim() : '';
 
   let filteredPosts = [...posts];
@@ -104,7 +144,7 @@ app.get('/', (req, res) => {
       (p) =>
         p.title.toLowerCase().includes(q) ||
         p.excerpt.toLowerCase().includes(q) ||
-        p.content.toLowerCase().includes(q) ||
+        p.content.replace(/<[^>]+>/g, ' ').toLowerCase().includes(q) ||
         p.author.toLowerCase().includes(q)
     );
     archiveTitle = `Search results for "${searchQuery}"`;
@@ -117,6 +157,14 @@ app.get('/', (req, res) => {
   const currentPage = Number.isNaN(parsedPage) ? 1 : Math.min(Math.max(1, parsedPage), totalPages);
   const paginatedPosts = filteredPosts.slice((currentPage - 1) * perPage, currentPage * perPage);
 
+  const buildPageUrl = (pageNum) => {
+    const params = new URLSearchParams();
+    params.set('page', String(pageNum));
+    if (searchQuery) params.set('s', searchQuery);
+    if (categorySlug) params.set('category', categorySlug);
+    return `/?${params.toString()}`;
+  };
+
   res.render(
     'index',
     getCommonViewData(req, {
@@ -127,7 +175,10 @@ app.get('/', (req, res) => {
       searchQuery,
       currentPage,
       totalPages,
-      pageTitle: searchQuery ? `Search: ${searchQuery} — ${siteConfig.name}` : `${siteConfig.name} — ${siteConfig.tagline}`,
+      buildPageUrl,
+      pageTitle: searchQuery
+        ? `Search: ${searchQuery} — ${siteConfig.name}`
+        : `${siteConfig.name} — ${siteConfig.tagline}`,
     })
   );
 });
@@ -150,6 +201,7 @@ app.get('/category/:slug', (req, res) => {
       activeCategory: matchedCat.slug,
       currentPage: 1,
       totalPages: 1,
+      buildPageUrl: (p) => `/category/${matchedCat.slug}?page=${p}`,
       pageTitle: `${matchedCat.name} — ${siteConfig.name}`,
     })
   );
@@ -186,7 +238,7 @@ app.get('/post/:slug', (req, res) => {
   );
 });
 
-// Post a new comment (in-memory)
+// Post a new comment (in-memory, bounded)
 app.post('/post/:slug/comments', (req, res) => {
   const post = posts.find((p) => p.slug === req.params.slug);
   if (!post) {
@@ -197,13 +249,19 @@ app.post('/post/:slug/comments', (req, res) => {
   const email = String(req.body.email || '').trim().slice(0, 120);
   const url = sanitizeWebsiteUrl(req.body.url);
   const commentText = String(req.body.comment || '').trim().slice(0, 2000);
-  const parentId = req.body.parentId ? parseInt(String(req.body.parentId), 10) : null;
+  const rawParentId = req.body.parentId ? Number(req.body.parentId) : null;
+  const parentId = rawParentId !== null && Number.isInteger(rawParentId) && rawParentId > 0 ? rawParentId : null;
 
-  if (!author || !email || !commentText) {
-    return res.redirect(`/post/${post.slug}#comments`);
+  if (!author || !EMAIL_REGEX.test(email) || !commentText) {
+    return res.redirect(`/post/${post.slug}?commentError=1#respond`);
   }
 
   const list = commentsStore.get(post.slug) || [];
+  const totalCount = list.reduce((sum, item) => sum + 1 + (item.replies ? item.replies.length : 0), 0);
+  if (totalCount >= MAX_COMMENTS_PER_POST) {
+    return res.redirect(`/post/${post.slug}?commentError=1#comments`);
+  }
+
   const now = new Date();
   const dateDisplay = now.toLocaleDateString('en-US', {
     year: 'numeric',
@@ -212,7 +270,7 @@ app.post('/post/:slug/comments', (req, res) => {
   });
 
   const newComment = {
-    id: Date.now(),
+    id: Date.now() + Math.floor(Math.random() * 1000),
     author,
     url,
     dateDisplay,
@@ -233,7 +291,7 @@ app.post('/post/:slug/comments', (req, res) => {
   }
 
   commentsStore.set(post.slug, list);
-  res.redirect(`/post/${post.slug}#comments`);
+  res.redirect(`/post/${post.slug}?commentPosted=1#comment-${newComment.id}`);
 });
 
 // Standard Page route
@@ -253,10 +311,13 @@ app.get('/page/:slug', (req, res) => {
   );
 });
 
-// Newsletter subscription route (in-memory)
+// Newsletter subscription route (in-memory, bounded)
 app.post('/subscribe', (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase().slice(0, 160);
-  if (email && email.includes('@')) {
+  if (!EMAIL_REGEX.test(email)) {
+    return res.redirect('/?subscribeError=1');
+  }
+  if (subscribers.size < MAX_SUBSCRIBERS) {
     subscribers.add(email);
   }
   res.redirect('/?subscribed=1');
@@ -267,6 +328,22 @@ app.use((req, res) => {
   res.status(404).render('404', getCommonViewData(req, { pageTitle: `Page Not Found — ${siteConfig.name}` }));
 });
 
-app.listen(PORT, '0.0.0.0', () => {
+// Express Error Handler (never leaks stack traces)
+app.use((err, req, res, _next) => {
+  const status = err?.status && err.status >= 400 && err.status < 600 ? err.status : 500;
+  console.error(`[Mimrot] Request error (${status}):`, err?.message || 'Unexpected error');
+  if (req.path.startsWith('/api/')) {
+    return res.status(status).json({ error: status === 400 ? 'Invalid request payload' : 'Internal server error' });
+  }
+  res.status(status).render('404', getCommonViewData(req, { pageTitle: `Error ${status} — ${siteConfig.name}` }));
+});
+
+const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`Mimrot server running at http://0.0.0.0:${PORT}`);
 });
+
+function shutdown() {
+  server.close(() => process.exit(0));
+}
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);

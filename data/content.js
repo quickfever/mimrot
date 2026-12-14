@@ -75,7 +75,7 @@ export const posts = [
         When evaluating agentic systems, risk isn't static. An agent performing data collection for search indexing presents a drastically lower risk profile than an autonomous agent attempting high-frequency credential stuffing. Trust must be earned dynamically through cryptographic signatures and verified behavioral patterns.
       </p>
 
-      <pre><code><span class="token keyword">export async function</span> <span class="token function">verifyAgentSignature</span>(request, publicKey) {
+      <pre data-lang="javascript"><code><span class="token keyword">export async function</span> <span class="token function">verifyAgentSignature</span>(request, publicKey) {
   <span class="token keyword">const</span> signature = request.headers.<span class="token function">get</span>(<span class="token string">'Signature'</span>);
   <span class="token keyword">const</span> input = request.headers.<span class="token function">get</span>(<span class="token string">'Signature-Input'</span>);
   <span class="token keyword">if</span> (!signature || !input) <span class="token keyword">return</span> { verified: <span class="token boolean">false</span>, tier: <span class="token string">'untrusted'</span> };
@@ -165,7 +165,7 @@ export const posts = [
         Every outbound tool call passes through an edge policy gateway that evaluates destination domain, HTTP verb, payload schema, and user delegation claims before forwarding the request.
       </p>
 
-      <pre><code><span class="token comment">// Edge policy evaluation rule</span>
+      <pre data-lang="javascript"><code><span class="token comment">// Edge policy evaluation rule</span>
 <span class="token keyword">const</span> decision = <span class="token function">evaluatePolicy</span>({
   principal: session.agentId,
   delegatedBy: session.userId,

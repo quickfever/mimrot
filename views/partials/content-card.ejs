@@ -1,9 +1,27 @@
-<article id="post-<%= post.id %>" class="post-card">
+<%
+  const cardCategories = (post.categories || [])
+    .map(function(slug) { return categories.find(function(c) { return c.slug === slug; }); })
+    .filter(Boolean);
+%>
+<article id="post-<%= post.id %>" class="post-card<%= typeof featured !== 'undefined' && featured ? ' post-card--featured' : '' %>">
 
 	<div class="post-card-body">
 
-		<div class="post-card-meta">
-			<%= post.cardDate %> &bull; <%= estimateReadingTime(post.content) %>
+		<div class="post-card-top-row">
+			<div class="post-card-meta">
+				<% if (typeof featured !== 'undefined' && featured) { %>
+					<span class="featured-badge">LATEST</span>
+				<% } %>
+				<span><%= post.cardDate %> &bull; <%= estimateReadingTime(post.content) %></span>
+			</div>
+
+			<% if (cardCategories.length > 0) { %>
+				<div class="post-card-tags">
+					<% cardCategories.slice(0, typeof featured !== 'undefined' && featured ? 3 : 2).forEach(function(cat) { %>
+						<a href="/category/<%= cat.slug %>" class="card-topic-tag"><%= cat.name %></a>
+					<% }); %>
+				</div>
+			<% } %>
 		</div>
 
 		<h2 class="post-card-title">
@@ -16,7 +34,7 @@
 
 		<div class="post-card-footer">
 			<span class="post-card-author"><%= post.author %></span>
-			<a href="/post/<%= post.slug %>" class="post-card-readmore">Read Article &rarr;</a>
+			<a href="/post/<%= post.slug %>" class="post-card-readmore">Read Article <span class="readmore-arrow" aria-hidden="true">&rarr;</span></a>
 		</div>
 
 	</div>

@@ -7,6 +7,7 @@
 	<meta name="description" content="<%= metaDescription %>">
 	<meta property="og:title" content="<%= pageTitle %>">
 	<meta property="og:description" content="<%= metaDescription %>">
+	<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
@@ -14,8 +15,12 @@
 	<script>
 		// Inline Theme Initializer to avoid Light/Dark FOUC
 		(function() {
-			const savedTheme = localStorage.getItem('mimrot_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-			document.documentElement.setAttribute('data-theme', savedTheme);
+			try {
+				const savedTheme = localStorage.getItem('mimrot_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+				document.documentElement.setAttribute('data-theme', savedTheme);
+			} catch (e) {
+				document.documentElement.setAttribute('data-theme', 'light');
+			}
 		})();
 	</script>
 </head>
@@ -38,7 +43,7 @@
 
 			<% if (site.enableRandomPostBtn) { %>
 				<a href="/?random=1" class="random-post-btn" title="Read Random Article" aria-label="Random Article">
-					<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+					<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<polyline points="16 3 21 3 21 8"></polyline>
 						<line x1="4" y1="20" x2="21" y2="3"></line>
 						<polyline points="21 16 21 21 16 21"></polyline>
@@ -54,7 +59,7 @@
 		<nav class="primary-nav" aria-label="Primary Menu">
 			<ul class="nav-menu">
 				<li class="menu-item-has-children">
-					<a href="/">Products <span style="font-size:0.7em; opacity:0.7;">&#9662;</span></a>
+					<a href="/" class="<%= currentPath === '/' ? 'is-active' : '' %>">Products <span class="nav-caret" aria-hidden="true">&#9662;</span></a>
 					<ul class="sub-menu">
 						<li><a href="/category/cloud-security">Cloud Security</a></li>
 						<li><a href="/category/zero-trust">Zero Trust Architecture</a></li>
@@ -63,15 +68,15 @@
 					</ul>
 				</li>
 				<li class="menu-item-has-children">
-					<a href="/page/resources">Solutions <span style="font-size:0.7em; opacity:0.7;">&#9662;</span></a>
+					<a href="/page/resources" class="<%= currentPath === '/page/resources' ? 'is-active' : '' %>">Solutions <span class="nav-caret" aria-hidden="true">&#9662;</span></a>
 					<ul class="sub-menu">
 						<li><a href="/category/ai-bots">Bot Management</a></li>
 						<li><a href="/category/developer-tools">Edge Infrastructure</a></li>
 						<li><a href="/demo/">Theme Customizer Demo</a></li>
 					</ul>
 				</li>
-				<li><a href="/page/resources">Resources</a></li>
-				<li><a href="/page/pricing">Pricing</a></li>
+				<li><a href="/page/resources" class="<%= currentPath === '/page/resources' ? 'is-active' : '' %>">Resources</a></li>
+				<li><a href="/page/pricing" class="<%= currentPath === '/page/pricing' ? 'is-active' : '' %>">Pricing</a></li>
 			</ul>
 		</nav>
 
@@ -80,7 +85,7 @@
 
 			<!-- Category Selector Dropdown -->
 			<div class="dropdown-pill">
-				<select onchange="if(this.value) window.location.href=this.value;" class="tag-pill" aria-label="Select Category" style="cursor:pointer;">
+				<select onchange="if(this.value) window.location.href=this.value;" class="tag-pill category-select" aria-label="Select Category">
 					<option value="/">All Categories</option>
 					<% categories.forEach(function(cat) { %>
 						<option value="/category/<%= cat.slug %>" <%= activeCategory === cat.slug ? 'selected' : '' %>><%= cat.name %></option>
@@ -89,16 +94,16 @@
 			</div>
 
 			<!-- Search Button -->
-			<button id="search-modal-trigger" type="button" class="icon-btn" title="Search Articles" aria-label="Search">
-				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+			<button id="search-modal-trigger" type="button" class="icon-btn" title="Search Articles (Ctrl+K)" aria-label="Search">
+				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<circle cx="11" cy="11" r="8"></circle>
 					<line x1="21" y1="21" x2="16.65" y2="16.65"></line>
 				</svg>
 			</button>
 
 			<!-- Theme Dark/Light Mode Switcher -->
-			<button id="theme-toggle-btn" type="button" class="icon-btn" title="Toggle Theme Mode" aria-label="Toggle Dark/Light Mode">
-				<svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+			<button id="theme-toggle-btn" type="button" class="icon-btn" title="Toggle Theme Mode" aria-label="Toggle Dark/Light Mode" aria-pressed="false">
+				<svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
 					<circle cx="12" cy="12" r="5"></circle>
 					<line x1="12" y1="1" x2="12" y2="3"></line>
 					<line x1="12" y1="21" x2="12" y2="23"></line>
@@ -107,6 +112,18 @@
 					<line x1="1" y1="12" x2="3" y2="12"></line>
 					<line x1="21" y1="12" x2="23" y2="12"></line>
 				</svg>
+				<svg class="moon-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+					<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+				</svg>
+			</button>
+
+			<!-- Mobile Menu Button -->
+			<button id="mobile-menu-trigger" type="button" class="icon-btn mobile-menu-btn" title="Open Navigation" aria-label="Open Navigation Menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
+				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+					<line x1="3" y1="6" x2="21" y2="6"></line>
+					<line x1="3" y1="12" x2="21" y2="12"></line>
+					<line x1="3" y1="18" x2="21" y2="18"></line>
+				</svg>
 			</button>
 
 			<!-- Action Button -->
@@ -114,4 +131,9 @@
 		</div>
 
 	</div>
+	<% if (isSingle) { %>
+		<div class="reading-progress-track" aria-hidden="true">
+			<div id="reading-progress-bar" class="reading-progress-bar"></div>
+		</div>
+	<% } %>
 </header>

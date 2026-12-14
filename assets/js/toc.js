@@ -1,137 +1,230 @@
 /**
  * Mimrot - Animated Table of Contents & Scroll-Spy Engine
- * Features smooth sliding active bar indicator matching design
+ * Syncs desktop sticky TOC and mobile/tablet collapsible TOC across scroll, clicks, and resize.
  */
 document.addEventListener('DOMContentLoaded', () => {
   const contentArea = document.querySelector('.entry-content');
   const tocList = document.getElementById('toc-list');
   const tocWrapper = document.getElementById('toc-wrapper');
+  const mobileToc = document.getElementById('mobile-toc');
+  const mobileTocList = document.getElementById('mobile-toc-list');
 
-  if (!contentArea || !tocList) return;
+  if (!contentArea || (!tocList && !mobileTocList)) return;
 
-  const headings = contentArea.querySelectorAll('h2, h3');
+  const headings = Array.from(contentArea.querySelectorAll('h2, h3'));
   if (headings.length === 0) {
     if (tocWrapper) tocWrapper.style.display = 'none';
+    if (mobileToc) mobileToc.style.display = 'none';
     return;
   }
 
-  // Ensure TOC List Wrapper & Active Bar Indicator exist
-  let listWrapper = tocList.parentElement;
-  if (!listWrapper.classList.contains('toc-list-wrapper')) {
-    const wrapper = document.createElement('div');
-    wrapper.className = 'toc-list-wrapper';
-    tocList.parentNode.insertBefore(wrapper, tocList);
-    wrapper.appendChild(tocList);
-    listWrapper = wrapper;
-  }
+  let listWrapper = null;
+  let activeBar = null;
 
-  // Track Line & Animated Active Indicator Bar
-  let trackLine = listWrapper.querySelector('.toc-track-line');
-  if (!trackLine) {
-    trackLine = document.createElement('div');
-    trackLine.className = 'toc-track-line';
-    listWrapper.prepend(trackLine);
-  }
-
-  let activeBar = listWrapper.querySelector('.toc-active-bar');
-  if (!activeBar) {
-    activeBar = document.createElement('div');
-    activeBar.className = 'toc-active-bar';
-    listWrapper.prepend(activeBar);
-  }
-
-  // Clear existing items
-  tocList.innerHTML = '';
-
-  const tocLinks = [];
-
-  headings.forEach((heading, index) => {
-    // Generate slug ID if missing
-    if (!heading.id) {
-      const slug = heading.textContent
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/(^-|-$)/g, '');
-      heading.id = slug || `section-${index + 1}`;
+  if (tocList) {
+    listWrapper = tocList.parentElement;
+    if (!listWrapper || !listWrapper.classList.contains('toc-list-wrapper')) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'toc-list-wrapper';
+      tocList.parentNode.insertBefore(wrapper, tocList);
+      wrapper.appendChild(tocList);
+      listWrapper = wrapper;
     }
 
-    const li = document.createElement('li');
-    li.className = `toc-item level-${heading.tagName.toLowerCase()}`;
+    let trackLine = listWrapper.querySelector('.toc-track-line');
+    if (!trackLine) {
+      trackLine = document.createElement('div');
+      trackLine.className = 'toc-track-line';
+      listWrapper.prepend(trackLine);
+    }
 
-    const link = document.createElement('a');
-    link.href = `#${heading.id}`;
-    link.textContent = heading.textContent;
+    activeBar = listWrapper.querySelector('.toc-active-bar');
+    if (!activeBar) {
+      activeBar = document.createElement('div');
+      activeBar.className = 'toc-active-bar';
+      listWrapper.prepend(activeBar);
+    }
 
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      const targetElement = document.getElementById(heading.id);
-      if (targetElement) {
-        targetElement.scrollIntoView({ behavior: 'smooth' });
-        history.pushState(null, null, `#${heading.id}`);
-      }
-    });
+    tocList.innerHTML = '';
+  }
 
-    li.appendChild(link);
-    tocList.appendChild(li);
+  if (mobileTocList) {
+    mobileTocList.innerHTML = '';
+  }
 
-    tocLinks.push({
-      heading: heading,
-      liItem: li,
-      link: link
-    });
+  const usedIds = new Set();
+  const tocItems = [];
+
+  headings.forEach((heading, index) => {
+    const baseId = heading.id
+      ? heading.id.trim()
+      : heading.textContent
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/(^-|-$)/g, '') || `section-${index + 1}`;
+
+    let uniqueId = baseId;
+    let suffix = 2;
+    while (usedIds.has(uniqueId)) {
+      uniqueId = `${baseId}-${suffix++}`;
+    }
+    usedIds.add(uniqueId);
+    heading.id = uniqueId;
+
+    const levelClass = `level-${heading.tagName.toLowerCase()}`;
+    const headingText = heading.textContent.trim();
+
+    let desktopLi = null;
+    let desktopLink = null;
+
+    if (tocList) {
+      desktopLi = document.createElement('li');
+      desktopLi.className = `toc-item ${levelClass}`;
+
+      desktopLink = document.createElement('a');
+      desktopLink.href = `#${uniqueId}`;
+      desktopLink.textContent = headingText;
+
+      desktopLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        scrollToHeading(uniqueId, index);
+      });
+
+      desktopLi.appendChild(desktopLink);
+      tocList.appendChild(desktopLi);
+    }
+
+    let mobileLi = null;
+    let mobileLink = null;
+
+    if (mobileTocList) {
+      mobileLi = document.createElement('li');
+      mobileLi.className = `mobile-toc-item ${levelClass}`;
+
+      mobileLink = document.createElement('a');
+      mobileLink.href = `#${uniqueId}`;
+      mobileLink.textContent = headingText;
+
+      mobileLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (mobileToc) mobileToc.removeAttribute('open');
+        scrollToHeading(uniqueId, index);
+      });
+
+      mobileLi.appendChild(mobileLink);
+      mobileTocList.appendChild(mobileLi);
+    }
+
+    tocItems.push({ heading, desktopLi, desktopLink, mobileLi, mobileLink });
   });
 
-  // Function to move the sliding active indicator bar smoothly
+  let currentActiveIndex = 0;
+
+  function scrollToHeading(id, index) {
+    const targetElement = document.getElementById(id);
+    if (!targetElement) return;
+    setActiveIndex(index);
+    targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (history.replaceState) {
+      history.replaceState(null, '', `#${id}`);
+    }
+  }
+
   function updateActiveIndicator(activeItem) {
     if (!activeItem || !activeBar || !listWrapper) return;
-    
     const wrapperRect = listWrapper.getBoundingClientRect();
     const itemRect = activeItem.getBoundingClientRect();
+    if (wrapperRect.height === 0 || itemRect.height === 0) return;
 
     const topOffset = itemRect.top - wrapperRect.top;
-    const height = itemRect.height;
-
     activeBar.style.transform = `translateY(${topOffset}px)`;
-    activeBar.style.height = `${height}px`;
+    activeBar.style.height = `${itemRect.height}px`;
     activeBar.style.opacity = '1';
   }
 
-  // Intersection Observer for Scroll Spy Highlighting
-  const observerOptions = {
-    root: null,
-    rootMargin: '-80px 0px -55% 0px',
-    threshold: 0
-  };
+  function setActiveIndex(targetIndex) {
+    if (targetIndex < 0 || targetIndex >= tocItems.length) return;
+    currentActiveIndex = targetIndex;
 
-  const observer = new IntersectionObserver((entries) => {
-    let currentActive = null;
-
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const id = entry.target.id;
-        tocLinks.forEach(item => {
-          if (item.heading.id === id) {
-            item.liItem.classList.add('active');
-            currentActive = item.liItem;
-          } else {
-            item.liItem.classList.remove('active');
-          }
-        });
+    tocItems.forEach((item, idx) => {
+      const isActive = idx === targetIndex;
+      if (item.desktopLi && item.desktopLink) {
+        item.desktopLi.classList.toggle('active', isActive);
+        if (isActive) item.desktopLink.setAttribute('aria-current', 'location');
+        else item.desktopLink.removeAttribute('aria-current');
+      }
+      if (item.mobileLi && item.mobileLink) {
+        item.mobileLi.classList.toggle('active', isActive);
+        if (isActive) item.mobileLink.setAttribute('aria-current', 'location');
+        else item.mobileLink.removeAttribute('aria-current');
       }
     });
 
-    if (currentActive) {
-      updateActiveIndicator(currentActive);
+    if (tocItems[targetIndex].desktopLi) {
+      updateActiveIndicator(tocItems[targetIndex].desktopLi);
     }
-  }, observerOptions);
+  }
 
-  headings.forEach(heading => observer.observe(heading));
+  function computeActiveOnScroll() {
+    const scrollOffset = 120;
+    const nearBottom =
+      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
 
-  // Initialize position for first active item
-  if (tocLinks.length > 0) {
-    tocLinks[0].liItem.classList.add('active');
-    setTimeout(() => {
-      updateActiveIndicator(tocLinks[0].liItem);
-    }, 100);
+    if (nearBottom) {
+      if (currentActiveIndex !== tocItems.length - 1) {
+        setActiveIndex(tocItems.length - 1);
+      }
+      return;
+    }
+
+    let activeIdx = 0;
+    for (let i = 0; i < tocItems.length; i++) {
+      const rect = tocItems[i].heading.getBoundingClientRect();
+      if (rect.top <= scrollOffset) {
+        activeIdx = i;
+      } else {
+        break;
+      }
+    }
+    if (activeIdx !== currentActiveIndex) {
+      setActiveIndex(activeIdx);
+    }
+  }
+
+  let ticking = false;
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(() => {
+          computeActiveOnScroll();
+          ticking = false;
+        });
+      }
+    },
+    { passive: true }
+  );
+
+  window.addEventListener('resize', () => {
+    const current = tocItems[currentActiveIndex];
+    if (current && current.desktopLi) {
+      updateActiveIndicator(current.desktopLi);
+    }
+  });
+
+  const initialHash = window.location.hash ? window.location.hash.slice(1) : '';
+  const hashIdx = initialHash
+    ? tocItems.findIndex((item) => item.heading.id === initialHash)
+    : -1;
+  setActiveIndex(hashIdx >= 0 ? hashIdx : 0);
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      const current = tocItems[currentActiveIndex];
+      if (current && current.desktopLi) {
+        updateActiveIndicator(current.desktopLi);
+      }
+    });
   }
 });

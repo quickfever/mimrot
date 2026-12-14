@@ -7,7 +7,7 @@
 			<ul>
 				<% categories.forEach(function(cat) { %>
 					<li>
-						<a href="/category/<%= cat.slug %>">
+						<a href="/category/<%= cat.slug %>" class="<%= activeCategory === cat.slug ? 'is-active' : '' %>">
 							<%= cat.name %> <span class="cat-count">(<%= cat.count %>)</span>
 						</a>
 					</li>

@@ -6,6 +6,12 @@
 		}, 0);
 	%>
 
+	<% if (commentPosted) { %>
+		<div class="status-notice is-success" role="status">Your comment has been posted.</div>
+	<% } else if (commentError) { %>
+		<div class="status-notice is-error" role="alert">Please provide your name, a valid email address, and a comment.</div>
+	<% } %>
+
 	<% if (totalCount > 0) { %>
 		<h2 class="comments-title">
 			<%= totalCount === 1 ? '1 COMMENT' : totalCount + ' COMMENTS' %>
@@ -20,14 +26,14 @@
 								<img class="avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&h=80&q=80" alt="<%= comment.author %>" width="40" height="40">
 								<b class="fn">
 									<% if (comment.url) { %>
-										<a href="<%= comment.url %>" rel="external nofollow ugc" target="_blank"><%= comment.author %></a>
+										<a href="<%= comment.url %>" rel="external nofollow ugc noopener noreferrer" target="_blank"><%= comment.author %></a>
 									<% } else { %>
 										<%= comment.author %>
 									<% } %>
 								</b>
 							</div>
 							<div class="comment-metadata">
-								<a href="#comment-<%= comment.id %>"><%= comment.dateDisplay %></a>
+								<a href="#comment-<%= comment.id %>"><time><%= comment.dateDisplay %></time></a>
 							</div>
 						</footer>
 
@@ -51,7 +57,7 @@
 												<b class="fn"><%= reply.author %></b>
 											</div>
 											<div class="comment-metadata">
-												<a href="#comment-<%= reply.id %>"><%= reply.dateDisplay %></a>
+												<a href="#comment-<%= reply.id %>"><time><%= reply.dateDisplay %></time></a>
 											</div>
 										</footer>
 										<div class="comment-content">
@@ -71,26 +77,26 @@
 		<h3 id="reply-title" class="comment-reply-title">
 			<span id="reply-title-text">LEAVE A COMMENT</span>
 			<small>
-				<a id="cancel-comment-reply-link" href="#respond" style="display:none;">Cancel Reply</a>
+				<a id="cancel-comment-reply-link" href="#respond">Cancel Reply</a>
 			</small>
 		</h3>
 		<form action="/post/<%= post.slug %>/comments" method="post" id="commentform" class="comment-form">
 			<input type="hidden" name="parentId" id="comment-parent-id" value="">
 			<p class="comment-form-author">
 				<label for="author" class="form-label">Name *</label>
-				<input id="author" name="author" type="text" placeholder="Your name" required="required" />
+				<input id="author" name="author" type="text" maxlength="80" placeholder="Your name" required="required" />
 			</p>
 			<p class="comment-form-email">
 				<label for="email" class="form-label">Email *</label>
-				<input id="email" name="email" type="email" placeholder="your@email.com" required="required" />
+				<input id="email" name="email" type="email" maxlength="120" placeholder="your@email.com" required="required" />
 			</p>
 			<p class="comment-form-url">
 				<label for="url" class="form-label">Website (optional)</label>
-				<input id="url" name="url" type="url" placeholder="https://yourwebsite.com" />
+				<input id="url" name="url" type="url" maxlength="200" placeholder="https://yourwebsite.com" />
 			</p>
 			<p class="comment-form-comment">
 				<label for="comment" class="form-label">Comment</label>
-				<textarea id="comment" name="comment" cols="45" rows="4" placeholder="Write your response here..." required="required"></textarea>
+				<textarea id="comment" name="comment" cols="45" rows="4" maxlength="2000" placeholder="Write your response here..." required="required"></textarea>
 			</p>
 			<p class="form-submit">
 				<button type="submit" class="btn-primary comment-submit-btn">Post Comment</button>
